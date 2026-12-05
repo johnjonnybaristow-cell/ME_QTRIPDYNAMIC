@@ -5,21 +5,54 @@ import config from "../conf/index.js";
 function getCityFromURL(search) {
   // TODO: MODULE_ADVENTURES
   // 1. Extract the city id from the URL's Query Param and return it
-
+  const params = new URLSearchParams(search);
+  return params.get("city");
 }
 
 //Implementation of fetch call with a paramterized input based on city
 async function fetchAdventures(city) {
   // TODO: MODULE_ADVENTURES
   // 1. Fetch adventures using the Backend API and return the data
-
+  try {
+    const res = await fetch(config.backendEndpoint + `/adventures?city=${city}`);
+    const data = await res.json();
+    return data;
+  } catch (err) {
+    return null;
+  }
 }
 
 //Implementation of DOM manipulation to add adventures for the given city from list of adventures
 function addAdventureToDOM(adventures) {
   // TODO: MODULE_ADVENTURES
   // 1. Populate the Adventure Cards and insert those details into the DOM
+  const container = document.getElementById("data");
 
+  adventures.forEach((adventure) => {
+    const col = document.createElement("div");
+    col.className = "col-6 col-lg-3 mb-4";
+
+    col.innerHTML = `
+      <a href="detail/?adventure=${adventure.id}" id="${adventure.id}">
+        <div class="activity-card">
+          <div class="category-banner">${adventure.category}</div>
+          <img src="${adventure.image}" alt="${adventure.name}" />
+          <div class="w-100 px-3 pt-2">
+            <div class="d-flex justify-content-between flex-wrap">
+              <h5>${adventure.name}</h5>
+              <p>₹${adventure.costPerHead}</p>
+            </div>
+            <div class="d-flex justify-content-between flex-wrap">
+              <h5>Duration</h5>
+              <p>${adventure.duration} Hours</p>
+            </div>
+          </div>
+        </div>
+      </a>
+    `;
+
+    container.appendChild(col);
+  });
 }
 
 //Implementation of filtering by duration which takes in a list of adventures, the lower bound and upper bound of duration and returns a filtered list of adventures.
