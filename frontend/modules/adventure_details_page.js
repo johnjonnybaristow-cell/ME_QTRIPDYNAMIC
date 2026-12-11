@@ -2,35 +2,75 @@ import config from "../conf/index.js";
 
 //Implementation to extract adventure ID from query params
 function getAdventureIdFromURL(search) {
-  // TODO: MODULE_ADVENTURE_DETAILS
-  // 1. Get the Adventure Id from the URL
-
-
-  // Place holder for functionality to work in the Stubs
-  return null;
+  const params = new URLSearchParams(search);
+  return params.get("adventure");
 }
+
 //Implementation of fetch call with a paramterized input based on adventure ID
 async function fetchAdventureDetails(adventureId) {
-  // TODO: MODULE_ADVENTURE_DETAILS
-  // 1. Fetch the details of the adventure by making an API call
-
-
-  // Place holder for functionality to work in the Stubs
-  return null;
+  try {
+    const res = await fetch(
+      config.backendEndpoint + `/adventures/detail?adventure=${adventureId}`
+    );
+    const data = await res.json();
+    return data;
+  } catch (err) {
+    return null;
+  }
 }
 
 //Implementation of DOM manipulation to add adventure details to DOM
 function addAdventureDetailsToDOM(adventure) {
-  // TODO: MODULE_ADVENTURE_DETAILS
-  // 1. Add the details of the adventure to the HTML DOM
+  document.getElementById("adventure-name").innerHTML = adventure.name;
+  document.getElementById("adventure-subtitle").innerHTML = adventure.subtitle;
 
+  const gallery = document.getElementById("photo-gallery");
+  adventure.images.forEach((image) => {
+    const div = document.createElement("div");
+    div.innerHTML = `<img src="${image}" class="activity-card-image" alt="${adventure.name}" />`;
+    gallery.appendChild(div);
+  });
+
+  document.getElementById("adventure-content").innerHTML = adventure.content;
 }
 
 //Implementation of bootstrap gallery component
 function addBootstrapPhotoGallery(images) {
-  // TODO: MODULE_ADVENTURE_DETAILS
-  // 1. Add the bootstrap carousel to show the Adventure images
+  const gallery = document.getElementById("photo-gallery");
 
+  gallery.innerHTML = `
+    <div id="carouselExampleIndicators" class="carousel slide" data-bs-ride="carousel">
+      <div class="carousel-indicators">
+        ${images
+          .map(
+            (_, i) => `
+          <button type="button" data-bs-target="#carouselExampleIndicators"
+            data-bs-slide-to="${i}" ${i === 0 ? 'class="active" aria-current="true"' : ""}
+            aria-label="Slide ${i + 1}"></button>`
+          )
+          .join("")}
+      </div>
+      <div class="carousel-inner">
+        ${images
+          .map(
+            (image, i) => `
+          <div class="carousel-item ${i === 0 ? "active" : ""}">
+            <img src="${image}" class="d-block w-100 activity-card-image" alt="Adventure image ${i + 1}" />
+          </div>`
+          )
+          .join("")}
+      </div>
+      <button class="carousel-control-prev" type="button"
+        data-bs-target="#carouselExampleIndicators" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous</span>
+      </button>
+      <button class="carousel-control-next" type="button"
+        data-bs-target="#carouselExampleIndicators" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Next</span>
+      </button>
+    </div>`;
 }
 
 //Implementation of conditional rendering of DOM based on availability
